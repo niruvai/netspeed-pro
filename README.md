@@ -5,8 +5,9 @@
 <h1 align="center">NetSpeed Pro</h1>
 
 <p align="center">
-  A beautiful, lightweight macOS menu bar app that shows your <b>live internet speed</b>,<br>
-  and tells you <b>which app is using your internet</b>, how good your Wi-Fi is, and whether your ISP delivers.
+  A free, open-source <b>network speed monitor for macOS</b> that shows your <b>live internet speed in the menu bar</b>,<br>
+  and tells you <b>which app is using your internet</b>, how good your Wi-Fi is, and whether your ISP delivers.<br>
+  <a href="https://www.nirobislam.com/netspeed"><b>Website</b></a> · <a href="https://github.com/niruvai/netspeed-pro/releases/latest/download/NetSpeedPro.zip"><b>Download</b></a> · <a href="https://www.nirobislam.com/bn/netspeed">বাংলা</a>
 </p>
 
 <p align="center">
@@ -29,6 +30,8 @@
 ---
 
 ## ✨ Features
+
+macOS has no built-in way to show internet speed in the menu bar. NetSpeed Pro adds it, plus a full network dashboard one click away. It is a lightweight, free alternative to paid menu bar network monitors.
 
 ### 📶 Live speed
 - Upload ↑ and download ↓ in the menu bar, updated every second (two lines, download only, or one line)
