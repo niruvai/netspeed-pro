@@ -65,7 +65,8 @@
 **Homebrew**
 
 ```bash
-brew install --cask niruvai/tap/netspeed-pro
+brew tap niruvai/tap && brew trust niruvai/tap
+brew install --cask netspeed-pro
 ```
 
 **One-line installer**
