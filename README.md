@@ -71,13 +71,9 @@ cd netspeed-pro
 
 ## 🚀 Releasing
 
-Push a version tag and GitHub Actions builds a universal app and publishes the release:
-
-```bash
-git tag v1.0.1 && git push origin v1.0.1
-```
-
-Every installed copy will pick up the new version automatically.
+Bump `CFBundleShortVersionString` in [`Resources/Info.plist`](Resources/Info.plist) (e.g. `1.0.1`) and push to `main`.
+GitHub Actions builds a universal (Apple Silicon + Intel) app and publishes the `v1.0.1` release automatically.
+Every installed copy then updates itself.
 
 ## 🔒 Privacy
 
