@@ -17,7 +17,7 @@ echo "⏳ Compiling…"
 ARCHS="arm64 x86_64"
 BINS=()
 for arch in $ARCHS; do
-  if swiftc -O -target "$arch-apple-macos13.0" Sources/main.swift -o "build/NetSpeedPro-$arch" 2> "build/err-$arch.log"; then
+  if swiftc -O -target "$arch-apple-macos13.0" Sources/*.swift -o "build/NetSpeedPro-$arch" 2> "build/err-$arch.log"; then
     BINS+=("build/NetSpeedPro-$arch")
   else
     echo "⚠️  $arch build failed:"; cat "build/err-$arch.log"

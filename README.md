@@ -1,49 +1,80 @@
 <p align="center">
-  <img src="Resources/icon-256.png" width="160" alt="NetSpeed Pro icon">
+  <img src="Resources/icon-256.png" width="140" alt="NetSpeed Pro icon">
 </p>
 
 <h1 align="center">NetSpeed Pro</h1>
 
 <p align="center">
   A beautiful, lightweight macOS menu bar app that shows your <b>live internet speed</b>,<br>
-  with a live graph, ping, data usage, a one-click speed test, and auto-updates.
+  and tells you <b>which app is using your internet</b>, how good your Wi-Fi is, and whether your ISP delivers.
 </p>
 
 <p align="center">
   <a href="https://github.com/niruvai/netspeed-pro/releases/latest"><img src="https://img.shields.io/github/v/release/niruvai/netspeed-pro?label=download&color=6366f1" alt="Latest release"></a>
+  <a href="https://github.com/niruvai/netspeed-pro/releases"><img src="https://img.shields.io/github/downloads/niruvai/netspeed-pro/total?color=22d3ee" alt="Downloads"></a>
   <img src="https://img.shields.io/badge/macOS-13%2B-blue" alt="macOS 13+">
-  <img src="https://img.shields.io/badge/Apple%20Silicon%20%2B%20Intel-universal-22d3ee" alt="Universal">
+  <img src="https://img.shields.io/badge/Apple%20Silicon%20%2B%20Intel-universal-8b5cf6" alt="Universal">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-f472b6" alt="MIT License"></a>
+</p>
+
+<p align="center">
+  <img src="docs/hero.png" alt="NetSpeed Pro screenshots" width="900">
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/menubar.png" alt="NetSpeed Pro in the menu bar" width="420"><br>
+  <sub>Live upload ↑ and download ↓ speed, right in your menu bar.</sub>
 </p>
 
 ---
 
 ## ✨ Features
 
-- **Live speed in the menu bar**: upload ↑ and download ↓, updated every second
-- **3 display modes**: two lines, download only, or one line
-- **Live 60-second graph** of download and upload
-- **Ping / latency** to 1.1.1.1, color-coded (green / orange / red)
-- **Data usage**: today's total (resets daily) and the current session
-- **Peak speed** tracking
-- **One-click speed test** (download + upload, powered by Cloudflare)
-- **Connection info**: active interface (Wi-Fi / Ethernet), local IP, public IP
-- **Offline alerts**: notifies you when the internet drops and when it comes back
-- **Bits or bytes**: show Mbps or MB/s
-- **Color by speed** option
-- **Launch at login**
-- **Auto-update**: checks GitHub Releases and updates itself
-- Tiny, native and fast: one Swift file, no dependencies, no tracking
+### 📶 Live speed
+- Upload ↑ and download ↓ in the menu bar, updated every second (two lines, download only, or one line)
+- Live 60-second graph, peak speed, MB/s or Mbps, optional color by speed
+
+### 🧩 Which app is using your internet
+- See every app's live download / upload speed, with its icon
+- **Today** view: how much data each app used since midnight
+- Helper processes are grouped under their app (e.g. all browser helpers count as the browser)
+
+### 🚀 Speed test + history
+- One-click download & upload test (powered by Cloudflare)
+- Every result is saved: chart of recent tests and a full history table
+- **Auto test** every 1, 3, 6 or 12 hours
+- **Export CSV** to show your ISP real proof of slow speeds
+
+### 📡 Wi-Fi & connection health
+- Wi-Fi signal strength (bars + dBm), link speed, band and channel
+- **Router ping** vs **internet ping**, so you know if the problem is your Wi-Fi or your ISP
+- Plain-English diagnosis: *"Weak Wi-Fi signal"*, *"Your ISP is slow right now"*…
+- Local & public IP, active connection (Wi-Fi / Ethernet)
+
+### 📊 Data usage
+- Total data used today (resets at midnight) and this session
+
+### 🔔 And more
+- Notifications when the internet drops and when it comes back
+- Launch at login
+- **Auto-updates** itself from GitHub Releases
+- Native Swift, no dependencies, no tracking, ~1 MB
 
 ## 📦 Install
 
-**Option 1: one-line install (recommended)**
+**Homebrew**
+
+```bash
+brew install --cask niruvai/tap/netspeed-pro
+```
+
+**One-line installer**
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/niruvai/netspeed-pro/main/scripts/install.sh | bash
 ```
 
-**Option 2: manual**
+**Manual**
 
 1. Download `NetSpeedPro.zip` from the [latest release](https://github.com/niruvai/netspeed-pro/releases/latest)
 2. Unzip it and drag **NetSpeed Pro.app** to your **Applications** folder
@@ -53,10 +84,18 @@ curl -fsSL https://raw.githubusercontent.com/niruvai/netspeed-pro/main/scripts/i
    ```
    (or open it, then go to **System Settings → Privacy & Security → Open Anyway**)
 
+## 🖼 Screenshots
+
+| Apps | Speed test history | Overview (light) |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/apps-dark.png" width="260"> | <img src="docs/screenshots/speedtest-dark.png" width="260"> | <img src="docs/screenshots/overview-light.png" width="260"> |
+
+<sub>Screenshots use demo data. Regenerate them with `"NetSpeed Pro.app/Contents/MacOS/NetSpeedPro" --render-screenshots docs/screenshots`.</sub>
+
 ## 🔄 Updates
 
 NetSpeed Pro checks for new releases every 6 hours. By default it installs them
-automatically and relaunches itself. You can turn that off in the settings,
+automatically and relaunches itself. You can turn that off in **Settings**,
 or click **Check for Updates** at any time.
 
 ## 🛠 Build from source
@@ -69,18 +108,29 @@ cd netspeed-pro
 ./scripts/build.sh --install
 ```
 
+Project layout:
+
+| Path | What it is |
+|---|---|
+| `Sources/NetMonitor.swift` | Live speed, ping, router ping, Wi-Fi, daily usage |
+| `Sources/AppUsageMonitor.swift` | Per-app usage (via macOS's built-in `nettop`) |
+| `Sources/SpeedTest.swift` | Speed test, history, auto test, CSV export |
+| `Sources/Updater.swift` | Self-updater using GitHub Releases |
+| `Sources/Views.swift` | SwiftUI popover and tabs |
+| `Sources/AppDelegate.swift` | Menu bar item |
+
 ## 🚀 Releasing
 
-Bump `CFBundleShortVersionString` in [`Resources/Info.plist`](Resources/Info.plist) (e.g. `1.0.1`) and push to `main`.
-GitHub Actions builds a universal (Apple Silicon + Intel) app and publishes the `v1.0.1` release automatically.
+Bump `CFBundleShortVersionString` in [`Resources/Info.plist`](Resources/Info.plist) (e.g. `1.2.0`) and push to `main`.
+GitHub Actions builds a universal (Apple Silicon + Intel) app and publishes the `v1.2.0` release automatically.
 Every installed copy then updates itself.
 
 ## 🔒 Privacy
 
-NetSpeed Pro reads network byte counters locally. The only network requests it makes are:
-`1.1.1.1` (ping), `api.ipify.org` (public IP), `speed.cloudflare.com` (only when you run a speed test)
+Everything is measured locally on your Mac. The only network requests NetSpeed Pro makes are:
+`1.1.1.1` and your router (ping), `api.ipify.org` (public IP), `speed.cloudflare.com` (only for speed tests)
 and `api.github.com` (update check). No analytics, no tracking.
 
 ## 📄 License
 
-[MIT](LICENSE) © Nirob Islam
+[MIT](LICENSE) © [Nirob Islam](https://nirobislam.com)
