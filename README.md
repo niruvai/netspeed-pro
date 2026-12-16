@@ -5,7 +5,7 @@
 <h1 align="center">NetSpeed Pro</h1>
 
 <p align="center">
-  A free, open-source <b>network speed monitor for macOS</b> that shows your <b>live internet speed in the menu bar</b>,<br>
+  A free <b>network speed monitor for macOS</b> that shows your <b>live internet speed in the menu bar</b>,<br>
   and tells you <b>which app is using your internet</b>, how good your Wi-Fi is, and whether your ISP delivers.<br>
   <a href="https://www.nirobislam.com/netspeed"><b>Website</b></a> · <a href="https://github.com/niruvai/netspeed-pro/releases/latest/download/NetSpeedPro.zip"><b>Download</b></a> · <a href="https://www.nirobislam.com/bn/netspeed">বাংলা</a>
 </p>
