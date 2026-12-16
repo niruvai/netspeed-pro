@@ -71,6 +71,8 @@ final class NetMonitor: ObservableObject {
     private var activeBSD = ""
     private var tickCount = 0
     private var pingBusy = false
+    private var pingStarted = Date.distantPast
+    private var lastGatewayCheck = Date.distantPast
     private var pingFails = 0
     private var hasPingResult = false
     private let defaults = UserDefaults.standard
@@ -94,6 +96,20 @@ final class NetMonitor: ObservableObject {
         doPing()
         fetchPublicIP()
         updateWiFi()
+        // After sleep the network changes under us: start the checks fresh.
+        NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: .main) { [weak self] _ in
+            self?.resetAfterWake()
+        }
+    }
+
+    private func resetAfterWake() {
+        pingBusy = false
+        pingFails = 0
+        gateway = nil
+        lastGatewayCheck = .distantPast
+        last = readCounters()
+        lastTime = Date()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [weak self] in self?.doPing() }
     }
 
     private func loadToday() {
@@ -194,27 +210,34 @@ final class NetMonitor: ObservableObject {
     }
 
     private func doPing() {
-        if pingBusy { return }
+        // Watchdog: a check that never finished must not block the next ones.
+        if pingBusy && Date().timeIntervalSince(pingStarted) < 20 { return }
         pingBusy = true
-        let needGateway = gateway == nil || tickCount % 30 < 4
+        pingStarted = Date()
+        let needGateway = gateway == nil || Date().timeIntervalSince(lastGatewayCheck) > 30
+        if needGateway { lastGatewayCheck = Date() }
         let gw = gateway
         DispatchQueue.global(qos: .utility).async {
-            let result = pingOnce("1.1.1.1")
-            let newGateway = needGateway ? defaultGateway() : gw
+            let result = pingOnce("1.1.1.1") ?? pingOnce("8.8.8.8")
+            // Ping can fail while the internet works (blocked ICMP, VPN): confirm with HTTPS before saying offline.
+            let reachable = result != nil ? true : httpReachable()
+            let newGateway = needGateway ? (defaultGateway() ?? gw) : gw
             let rPing = newGateway.flatMap { pingOnce($0, timeout: 1) }
             DispatchQueue.main.async {
                 self.gateway = newGateway
                 self.routerPing = rPing
-                self.handlePing(result)
+                self.handlePing(result, reachable: reachable)
             }
         }
     }
 
-    private func handlePing(_ r: Double?) {
+    private func handlePing(_ r: Double?, reachable: Bool) {
         pingBusy = false
         let wasOnline = online
         if let r = r {
             ping = r; pingFails = 0; online = true
+        } else if reachable {
+            ping = nil; pingFails = 0; online = true
         } else {
             pingFails += 1; ping = nil
             if pingFails >= 2 { online = false }

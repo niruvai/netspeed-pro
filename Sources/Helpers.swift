@@ -87,33 +87,66 @@ func notify(_ title: String, _ body: String) {
     UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: UUID().uuidString, content: c, trigger: nil))
 }
 
+final class Box<T>: @unchecked Sendable {
+    var value: T
+    init(_ v: T) { value = v }
+}
+
 /// Runs a command and returns its standard output.
-func runCommand(_ path: String, _ args: [String]) -> String {
+/// Never blocks forever: the process is killed if it runs longer than `timeout` seconds
+/// (a hung `ping` after sleep/wake used to freeze the connection check).
+func runCommand(_ path: String, _ args: [String], timeout: TimeInterval = 10) -> String {
     let p = Process()
     p.executableURL = URL(fileURLWithPath: path)
     p.arguments = args
     let pipe = Pipe()
     p.standardOutput = pipe
     p.standardError = FileHandle.nullDevice
-    do {
-        try p.run()
-        let data = pipe.fileHandleForReading.readDataToEndOfFile()
-        p.waitUntilExit()
-        return String(data: data, encoding: .utf8) ?? ""
-    } catch {
+    do { try p.run() } catch { return "" }
+    let out = Box(Data())
+    let done = DispatchSemaphore(value: 0)
+    DispatchQueue.global(qos: .utility).async {
+        out.value = pipe.fileHandleForReading.readDataToEndOfFile()
+        done.signal()
+    }
+    if done.wait(timeout: .now() + timeout) == .timedOut {
+        p.terminate()
+        kill(p.processIdentifier, SIGKILL)
+        _ = done.wait(timeout: .now() + 2)
         return ""
     }
+    p.waitUntilExit()
+    return String(data: out.value, encoding: .utf8) ?? ""
+}
+
+/// True if an HTTPS request gets through. Used when ping fails, because some networks block ping.
+func httpReachable(timeout: TimeInterval = 4) -> Bool {
+    let ok = Box(false)
+    let sem = DispatchSemaphore(value: 0)
+    let cfg = URLSessionConfiguration.ephemeral
+    cfg.timeoutIntervalForRequest = timeout
+    cfg.waitsForConnectivity = false
+    let session = URLSession(configuration: cfg)
+    var req = URLRequest(url: URL(string: "https://1.1.1.1/cdn-cgi/trace")!)
+    req.httpMethod = "HEAD"
+    session.dataTask(with: req) { _, resp, err in
+        if err == nil, let h = resp as? HTTPURLResponse, h.statusCode < 500 { ok.value = true }
+        sem.signal()
+    }.resume()
+    _ = sem.wait(timeout: .now() + timeout + 1)
+    session.invalidateAndCancel()
+    return ok.value
 }
 
 /// Pings a host once and returns the round-trip time in ms.
 func pingOnce(_ host: String, timeout: Int = 2) -> Double? {
-    let out = runCommand("/sbin/ping", ["-c", "1", "-t", "\(timeout)", host])
+    let out = runCommand("/sbin/ping", ["-c", "1", "-t", "\(timeout)", host], timeout: Double(timeout) + 3)
     guard let r = out.range(of: "time=[0-9.]+", options: .regularExpression) else { return nil }
     return Double(String(out[r].dropFirst(5)))
 }
 
 func defaultGateway() -> String? {
-    let out = runCommand("/sbin/route", ["-n", "get", "default"])
+    let out = runCommand("/sbin/route", ["-n", "get", "default"], timeout: 5)
     for line in out.split(separator: "\n") {
         let t = line.trimmingCharacters(in: .whitespaces)
         if t.hasPrefix("gateway:") {

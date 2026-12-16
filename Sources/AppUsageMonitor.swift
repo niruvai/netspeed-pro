@@ -38,7 +38,7 @@ final class AppUsageMonitor: ObservableObject {
                     Thread.sleep(forTimeInterval: 3)
                     continue
                 }
-                let out = runCommand("/usr/bin/nettop", ["-P", "-d", "-L", "2", "-s", "\(Int(self.interval))", "-J", "bytes_in,bytes_out", "-x"])
+                let out = runCommand("/usr/bin/nettop", ["-P", "-d", "-L", "2", "-s", "\(Int(self.interval))", "-J", "bytes_in,bytes_out", "-x"], timeout: self.interval * 2 + 8)
                 let rows = self.parse(out)
                 let resolved = rows.map { row -> (String, String, String?, Double, Double) in
                     let info = self.resolve(pid: row.pid, raw: row.name)
