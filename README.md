@@ -15,7 +15,7 @@
   <a href="https://github.com/niruvai/netspeed-pro/releases"><img src="https://img.shields.io/github/downloads/niruvai/netspeed-pro/total?color=22d3ee" alt="Downloads"></a>
   <img src="https://img.shields.io/badge/macOS-13%2B-blue" alt="macOS 13+">
   <img src="https://img.shields.io/badge/Apple%20Silicon%20%2B%20Intel-universal-8b5cf6" alt="Universal">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-f472b6" alt="MIT License"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-free%20to%20use%2C%20no%20selling-f472b6" alt="Free to use, no selling"></a>
 </p>
 
 <p align="center">
@@ -137,4 +137,6 @@ and `api.github.com` (update check). No analytics, no tracking.
 
 ## 📄 License
 
-[MIT](LICENSE) © [Nirob Islam](https://nirobislam.com)
+**Free to use, not for sale.** You can use NetSpeed Pro for free, at home or at work, read and change the code, and share it for free. Bug reports, ideas and pull requests are welcome. Selling NetSpeed Pro, or anything built mainly on it, is not allowed without written permission from the author: that is copyright infringement and may lead to legal action. See [LICENSE](LICENSE) (MIT + Commons Clause).
+
+© 2026 [Nirob Islam](https://nirobislam.com)
